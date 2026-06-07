@@ -125,6 +125,11 @@ h2 {
   grid-template-columns: minmax(310px, 420px) 1fr;
 }
 
+.leaderboard-only {
+  grid-template-columns: minmax(320px, 760px);
+  justify-content: center;
+}
+
 .panel {
   background: rgba(25, 28, 32, 0.94);
   border: 1px solid var(--line);

@@ -134,66 +134,67 @@ export default function BettingBoard() {
         </section>
       ) : null}
 
-      <div className="workspace">
-        <form className="panel bet-form" onSubmit={submitBet}>
-          <div className="panel-heading">
-            <h2>Place a bet</h2>
-          </div>
-
-          <label className="field">
-            <span>Name</span>
-            <input
-              autoComplete="name"
-              name="name"
-              placeholder="Jack"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-
-          <fieldset className="outcomes">
-            <legend>Outcome</legend>
-            {outcomeEntries.map(([key, value]) => (
-              <label className="outcome" key={key}>
-                <input
-                  checked={outcome === key}
-                  name="outcome"
-                  type="radio"
-                  value={key}
-                  onChange={() => setOutcome(key)}
-                />
-                <span>
-                  <strong>{value.label}</strong>
-                  <small>{value.detail}</small>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-
-          <label className="field">
-            <span>Bet amount</span>
-            <div className="money-input">
-              <span>$</span>
-              <input
-                inputMode="decimal"
-                min="0"
-                name="amount"
-                placeholder="0"
-                step="0.01"
-                type="number"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-              />
+      <div className={hasSubmittedBet ? "workspace leaderboard-only" : "workspace"}>
+        {hasSubmittedBet ? null : (
+          <form className="panel bet-form" onSubmit={submitBet}>
+            <div className="panel-heading">
+              <h2>Place a bet</h2>
             </div>
-          </label>
 
-          <button className="submit" disabled={isSubmitting} type="submit">
-            {isSubmitting ? "Logging..." : "Lock bet"}
-          </button>
+            <label className="field">
+              <span>Name</span>
+              <input
+                autoComplete="name"
+                name="name"
+                placeholder="Jack"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </label>
 
-          {message ? <p className="notice success">{message}</p> : null}
-          {error ? <p className="notice error">{error}</p> : null}
-        </form>
+            <fieldset className="outcomes">
+              <legend>Outcome</legend>
+              {outcomeEntries.map(([key, value]) => (
+                <label className="outcome" key={key}>
+                  <input
+                    checked={outcome === key}
+                    name="outcome"
+                    type="radio"
+                    value={key}
+                    onChange={() => setOutcome(key)}
+                  />
+                  <span>
+                    <strong>{value.label}</strong>
+                    <small>{value.detail}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            <label className="field">
+              <span>Bet amount</span>
+              <div className="money-input">
+                <span>$</span>
+                <input
+                  inputMode="decimal"
+                  min="0"
+                  name="amount"
+                  placeholder="0"
+                  step="0.01"
+                  type="number"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                />
+              </div>
+            </label>
+
+            <button className="submit" disabled={isSubmitting} type="submit">
+              {isSubmitting ? "Logging..." : "Lock bet"}
+            </button>
+
+            {error ? <p className="notice error">{error}</p> : null}
+          </form>
+        )}
 
         {hasSubmittedBet ? (
           <section className="panel board" aria-live="polite">
@@ -234,6 +235,7 @@ export default function BettingBoard() {
                 ))}
               </div>
             )}
+            {message ? <p className="notice success">{message}</p> : null}
           </section>
         ) : (
           <section className="panel locked-board" aria-label="Hidden public bets">

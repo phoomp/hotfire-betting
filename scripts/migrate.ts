@@ -26,6 +26,28 @@ async function migrate() {
     CREATE INDEX IF NOT EXISTS bets_created_at_idx ON bets (created_at DESC)
   `;
 
+  await sql`
+    DELETE FROM bets
+    WHERE id IN (
+      SELECT id
+      FROM (
+        SELECT
+          id,
+          row_number() OVER (
+            PARTITION BY lower(trim(name))
+            ORDER BY created_at ASC, id ASC
+          ) AS duplicate_rank
+        FROM bets
+      ) ranked_bets
+      WHERE duplicate_rank > 1
+    )
+  `;
+
+  await sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS bets_unique_normalized_name_idx
+    ON bets (lower(trim(name)))
+  `;
+
   console.log("Migration complete.");
 }
 

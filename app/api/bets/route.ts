@@ -61,8 +61,22 @@ export async function POST(request: Request) {
       );
     }
 
-    const bet = await createBet({ name, outcome: body.outcome, amountCents });
-    return NextResponse.json({ bet }, { status: 201 });
+    try {
+      const bet = await createBet({ name, outcome: body.outcome, amountCents });
+      return NextResponse.json({ bet }, { status: 201 });
+    } catch (createError) {
+      if (
+        createError instanceof Error &&
+        (createError as Error & { code?: string }).code === "23505"
+      ) {
+        return NextResponse.json(
+          { error: "That name has already placed a bet." },
+          { status: 409 }
+        );
+      }
+
+      throw createError;
+    }
   } catch (error) {
     console.error(error);
     return NextResponse.json(
